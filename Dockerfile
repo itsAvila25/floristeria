@@ -1,17 +1,27 @@
+# Etapa de construcción
+FROM composer:2 as builder
+WORKDIR /app
+COPY . .
+RUN composer install --ignore-platform-reqs --no-dev --prefer-dist --optimize-autoloader --no-interaction
+
+# Etapa de producción
 FROM php:8.2-fpm
-
-# Instalar dependencias y extensiones de PostgreSQL
 RUN apt-get update && \
-    apt-get install -y libpq-dev && \
-    docker-php-ext-install pdo pdo_pgsql pgsql
+    apt-get install -y libpng-dev libjpeg-dev libfreetype6-dev && \
+    docker-php-ext-configure gd --with-freetype --with-jpeg && \
+    docker-php-ext-install gd pdo pdo_mysql && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copiar el proyecto
-COPY . /var/www/html
-WORKDIR /var/www/html
+WORKDIR /app
+COPY --from=builder /app .
 
-# Instalar composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-RUN composer install
+# Configuración adicional que puedas necesitar
+COPY .env.production .env
+RUN php artisan key:generate && \
+    php artisan config:cache && \
+    php artisan route:cache && \
+    php artisan view:cache
 
-# Permisos
-RUN chown -R www-data:www-data /var/www/html/storage
+EXPOSE 8000
+CMD ["php", "artisan", "serve", "--host=0..0.0", "--port=8000"]
