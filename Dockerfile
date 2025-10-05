@@ -6,6 +6,10 @@ RUN composer install --ignore-platform-reqs --no-dev --prefer-dist --optimize-au
 
 # Etapa de producción
 FROM php:8.1-fpm
+
+# Instalar Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
 RUN apt-get update && \
     apt-get install -y \
     libpng-dev \
