@@ -46,4 +46,4 @@ RUN composer run-script post-autoload-dump --no-interaction
 EXPOSE 8000
 
 # Comando de inicio con migraciones y seeders
-CMD ["sh", "-c", "echo 'APP_KEY=' > .env && php artisan key:generate --no-interaction && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
+CMD ["sh", "-c", "echo 'APP_KEY=' > .env && echo 'DB_CONNECTION=pgsql' >> .env && echo 'DB_HOST=aws-1-us-east-2.pooler.supabase.com' >> .env && echo 'DB_PORT=5432' >> .env && echo 'DB_DATABASE=postgres' >> .env && echo 'DB_USERNAME=postgres.xcgryuijldgdctiznfrm' >> .env && echo 'DB_PASSWORD=floristería123' >> .env && php artisan key:generate --no-interaction && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
