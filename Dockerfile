@@ -46,4 +46,4 @@ RUN composer run-script post-autoload-dump --no-interaction
 EXPOSE 8000
 
 # Comando de inicio con migraciones y seeders
-CMD ["sh", "-c", "cp .env.example .env && php artisan key:generate --no-interaction && php artisan config:cache && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
+CMD ["sh", "-c", "php artisan key:generate --no-interaction && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
