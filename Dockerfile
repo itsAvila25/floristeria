@@ -35,9 +35,6 @@ COPY --from=builder /app/vendor ./vendor
 # Copiar código de la aplicación
 COPY . .
 
-# Crear archivo .env desde .env.example
-RUN cp .env.example .env
-
 # Configurar permisos
 RUN chown -R www-data:www-data /app \
     && chmod -R 755 /app/storage \
@@ -46,10 +43,7 @@ RUN chown -R www-data:www-data /app \
 # Ejecutar scripts de composer
 RUN composer run-script post-autoload-dump --no-interaction
 
-# Generar key de aplicación
-RUN php artisan key:generate --no-interaction
-
 EXPOSE 8000
 
 # Comando de inicio con migraciones y seeders
-CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
+CMD ["sh", "-c", "cp .env.example .env && php artisan key:generate --no-interaction && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
