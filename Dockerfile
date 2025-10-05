@@ -2,7 +2,7 @@
 FROM composer:2 as builder
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --ignore-platform-reqs --no-dev --prefer-dist --optimize-autoloader --no-interaction
+RUN composer install --ignore-platform-reqs --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts
 
 # Etapa de producción
 FROM php:8.1-fpm
@@ -12,6 +12,8 @@ RUN apt-get update && \
     libjpeg-dev \
     libfreetype6-dev \
     libzip-dev \
+    libpq-dev \
+    postgresql-client \
     zip \
     unzip \
     git \
@@ -33,6 +35,9 @@ COPY . .
 RUN chown -R www-data:www-data /app \
     && chmod -R 755 /app/storage \
     && chmod -R 755 /app/bootstrap/cache
+
+# Ejecutar scripts de composer
+RUN composer run-script post-autoload-dump --no-interaction
 
 # Generar key de aplicación
 RUN php artisan key:generate --no-interaction
