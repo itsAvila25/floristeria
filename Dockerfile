@@ -35,6 +35,9 @@ COPY --from=builder /app/vendor ./vendor
 # Copiar código de la aplicación
 COPY . .
 
+# Crear archivo .env desde .env.example
+RUN cp .env.example .env
+
 # Configurar permisos
 RUN chown -R www-data:www-data /app \
     && chmod -R 755 /app/storage \
